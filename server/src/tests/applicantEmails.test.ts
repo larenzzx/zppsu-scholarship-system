@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { awardedEmail, notAwardedEmail, rejectedEmail } from '../services/emailTemplates';
 import { sendEmail, skipReason } from '../services/emailService';
+import { toBase64Url } from '../services/gmailApi';
 
 const base = { name: 'Rohaina Abubakar', referenceNumber: 'APP-2026-1234', schoolYear: '2026-2027', semester: '1st' };
 
@@ -44,6 +45,22 @@ const cases: Array<[string, () => void | Promise<void>]> = [
       const r = await sendEmail('student@gmail.com', rejectedEmail({ ...base, reason: 'x' }));
       assert.equal(r.status, 'skipped');
       assert.match(r.detail ?? '', /not configured/);
+    } finally {
+      process.env = saved;
+    }
+  }],
+  ['Gmail API settings count as configured without SMTP_PASS, and the raw message is URL-safe base64', async () => {
+    const saved = { ...process.env };
+    delete process.env.SMTP_PASS;
+    Object.assign(process.env, {
+      NODE_ENV: 'development', SMTP_USER: 'office@gmail.com',
+      GMAIL_CLIENT_ID: 'id', GMAIL_CLIENT_SECRET: 'secret', GMAIL_REFRESH_TOKEN: 'token',
+    });
+    try {
+      assert.equal(skipReason('student@gmail.com'), null);
+      delete process.env.GMAIL_REFRESH_TOKEN;
+      assert.match(skipReason('student@gmail.com') ?? '', /not configured/);
+      assert.equal(toBase64Url(Buffer.from([0xfb, 0xff, 0xfe])), '-__-');
     } finally {
       process.env = saved;
     }

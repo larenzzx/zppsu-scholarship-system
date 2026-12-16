@@ -88,7 +88,23 @@ Use an inbox you can open, such as your own Gmail. Submit two test applications.
 
 To use the university's mail server instead of Gmail, also set `SMTP_HOST` and `SMTP_PORT`, with the values from the university IT. Port 465 uses SSL; other ports use STARTTLS.
 
-Without `SMTP_USER` and `SMTP_PASS`, email is **off**: everything else works, and the Audit Logs show `skipped: email not configured`.
+Without `SMTP_USER` and `SMTP_PASS` (or the Gmail API settings below), email is **off**: everything else works, and the Audit Logs show `skipped: email not configured`.
+
+### Hosted on a server that blocks SMTP (Render free plan): the Gmail API
+
+Render's free plan blocks the SMTP ports (25, 465, 587), so the App Password setup cannot send from there. The server can send through the **Gmail API** over HTTPS instead: the same Gmail account sends the same emails. It is used only when all three `GMAIL_*` settings are set (`services/gmailApi.ts`); otherwise SMTP works as above, so a local setup does not change.
+
+Do this once, signed in to the Gmail account that sends the emails:
+
+1. **Google Cloud project:** open https://console.cloud.google.com, accept the terms (no billing account is needed) and create a project, for example `ZPPSU Email`.
+2. **Gmail API:** APIs & Services → **Library** → search **Gmail API** → **Enable**.
+3. **Consent screen:** **Google Auth Platform** → **Get started**. App name `ZPPSU Scholarship System`, support email = this Gmail, Audience **External**, contact email = this Gmail, agree, **Create**.
+4. **Publish it:** **Audience** → **Publish app** → confirm, so the status is **In production**. In *Testing*, Google expires the refresh token after 7 days and email silently stops.
+5. **OAuth client:** **Clients** → **Create client** → type **Web application**, name `ZPPSU server`, **Authorized redirect URIs**: `https://developers.google.com/oauthplayground` → **Create**. Keep the **Client ID** and **Client secret**.
+6. **Refresh token:** open https://developers.google.com/oauthplayground. Click the gear (top right), tick **Use your own OAuth credentials** and paste the Client ID and secret. In the left box **Input your own scopes**, type `https://www.googleapis.com/auth/gmail.send` and click **Authorize APIs**. Sign in with the same Gmail; on *Google hasn't verified this app* click **Advanced** → **Go to … (unsafe)** → **Continue**. Back in the Playground, click **Exchange authorization code for tokens** and keep the **Refresh token**.
+7. **Server settings** (Render → Environment): `SMTP_USER` = the Gmail address, and `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`. `SMTP_PASS` is not needed. Save and redeploy, then test as in Part E.
+
+If the Audit Logs show `failed: Gmail sign-in (refresh token) failed (400)…invalid_grant`, the token was revoked or expired (for example, the app was still in *Testing*, or access was removed at https://myaccount.google.com/permissions): publish the app and repeat step 6.
 
 ## Rehearsing safely
 
@@ -108,7 +124,7 @@ Admin → **Audit Logs**:
 
 ## Limits
 
-- A regular Gmail account sends about **500 emails a day**.
+- A regular Gmail account sends about **500 emails a day** (over SMTP or the Gmail API).
 - There's no automatic retry. A failed email shows in the Audit Logs; contact that applicant another way.
 - Delivery depends on Gmail and the applicant's inbox. Ask applicants to check their spam folder the first time.
 - If the applicant typed their email address wrong in the form, the email can't reach them.

@@ -5,6 +5,7 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import { z } from 'zod';
 import type { EmailContent } from './emailTemplates';
+import { gmailApiConfigured, sendRawViaGmailApi } from './gmailApi';
 
 export interface SendResult {
   readonly status: 'sent' | 'skipped' | 'failed';
@@ -17,6 +18,10 @@ const RESERVED_DOMAIN = /@(?:[\w-]+\.)*example\.(?:com|net|org)$|\.(?:test|inval
 let transporter: Transporter | null = null;
 
 const getTransporter = (): Transporter => {
+  if (!transporter && gmailApiConfigured()) {
+    // Gmail API mode: nodemailer only builds the message; sendRawViaGmailApi delivers it over HTTPS
+    transporter = nodemailer.createTransport({ streamTransport: true, buffer: true });
+  }
   if (!transporter) {
     const port = Number(process.env.SMTP_PORT) || 465;
     transporter = nodemailer.createTransport({
@@ -33,7 +38,9 @@ const getTransporter = (): Transporter => {
 /** Why an email would not be sent to this address, or null when it can be sent. */
 export const skipReason = (to: string | null | undefined): string | null => {
   if (process.env.NODE_ENV === 'test') return 'test environment';
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return 'email not configured (SMTP_USER/SMTP_PASS)';
+  if (!process.env.SMTP_USER || !(process.env.SMTP_PASS || gmailApiConfigured())) {
+    return 'email not configured (SMTP_USER with SMTP_PASS or the GMAIL_* API settings)';
+  }
   const address = (to ?? '').trim();
   if (!address) return 'no email address';
   if (!z.email().safeParse(address).success) return `invalid email address "${address}"`;
@@ -49,13 +56,14 @@ export const sendEmail = async (to: string | null | undefined, content: EmailCon
   // shortcut: MAIL_REDIRECT_TO sends everything to one inbox for rehearsals; leave it unset in real use
   const redirect = process.env.MAIL_REDIRECT_TO?.trim();
   try {
-    await getTransporter().sendMail({
+    const info = await getTransporter().sendMail({
       from: process.env.MAIL_FROM || `"ZPPSU Scholarship Office" <${process.env.SMTP_USER}>`,
       to: redirect || recipient,
       subject: redirect ? `[to: ${recipient}] ${content.subject}` : content.subject,
       text: content.text,
       html: content.html,
     });
+    if (gmailApiConfigured()) await sendRawViaGmailApi(info.message as Buffer);
     return { status: 'sent', detail: redirect ? `redirected to ${redirect}` : undefined };
   } catch (error) {
     console.error(`Email to ${recipient} failed:`, error);

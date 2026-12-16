@@ -6,7 +6,7 @@
   "scripts": {
     "start": "tsx src/server.ts",
     "dev": "nodemon --watch src -e ts,json --exec tsx src/server.ts",
-    "test": "tsx src/tests/criteriaList.test.ts && tsx src/tests/sawRanking.test.ts && tsx src/tests/applicantHistory.test.ts && tsx src/tests/masterlistMatcher.test.ts && tsx src/tests/printableApplication.test.ts && tsx src/tests/applicantEmails.test.ts && tsx src/tests/applicationSubmission.test.ts && tsx src/tests/applicantFiles.test.ts",
+    "test": "tsx src/tests/criteriaList.test.ts && tsx src/tests/sawRanking.test.ts && tsx src/tests/applicantHistory.test.ts && tsx src/tests/masterlistMatcher.test.ts && tsx src/tests/printableApplication.test.ts && tsx src/tests/applicantEmails.test.ts && tsx src/tests/applicationSubmission.test.ts && tsx src/tests/applicantFiles.test.ts && tsx src/tests/passwordPolicy.test.ts",
     "normalize:statuses": "tsx scripts/normalizeStatuses.ts",
     "seed:demo": "tsx prisma/seedDemo.ts"
   },

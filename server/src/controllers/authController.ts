@@ -4,6 +4,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { JWT_SECRET, JWT_REFRESH_SECRET } from '../config/env';
 import { createAuditLog } from './auditController';
+import { newPasswordError } from '../utils/passwordPolicy';
 
 const generateTokens = (userId: number, role: string) => {
   const normalizedRole = role.toLowerCase();
@@ -153,6 +154,39 @@ export const logout = async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Logout error:', error);
     res.status(500).json({ success: false, message: 'Server error during logout' });
+  }
+};
+
+// Signed-in admin or staff changes their own password; every session then has to sign in again.
+// A wrong current password answers 400, not 401: the client treats 401 as an expired session.
+export const changePassword = async (req: Request, res: Response) => {
+  try {
+    const { currentPassword, newPassword } = req.body ?? {};
+    const invalid = newPasswordError(currentPassword, newPassword);
+    if (invalid) {
+      return res.status(400).json({ success: false, message: invalid });
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: req.user?.userId } });
+    if (!user || !user.isActive) {
+      return res.status(401).json({ success: false, message: 'User not found or account deactivated' });
+    }
+    if (!(await bcrypt.compare(currentPassword, user.password))) {
+      return res.status(400).json({ success: false, message: 'Current password is incorrect' });
+    }
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { password: await bcrypt.hash(newPassword, 10), refreshToken: null },
+    });
+    await createAuditLog(user.id, user.role.toLowerCase(), 'CHANGE_OWN_PASSWORD', null, null, req);
+
+    res.clearCookie('accessToken');
+    res.clearCookie('refreshToken', { path: '/api/auth/refresh' });
+    res.json({ success: true, message: 'Password changed. Please sign in again.' });
+  } catch (error) {
+    console.error('Change password error:', error);
+    res.status(500).json({ success: false, message: 'Server error while changing password' });
   }
 };
 

@@ -62,6 +62,14 @@ Uses the `refreshToken` cookie to set fresh `accessToken` and `refreshToken` coo
 ### `GET /auth/me`
 **Signed in.** Returns the current account, in the same `user` shape as login. **401** if the account was deactivated.
 
+### `POST /auth/change-password`
+**Signed in** (admin or staff). Changes the caller's own password, then signs every session of that account out (both cookies are cleared and the stored refresh token is removed), so the user signs in again.
+- **Request Body:** `{ "currentPassword": "...", "newPassword": "..." }`. The new password needs at least **8** characters and must differ from the current one.
+- **Response (200 OK):** `{ "success": true, "message": "Password changed. Please sign in again." }`
+- **Errors:** **400** missing or wrong current password, or a new password that breaks the rules (400 rather than 401, because the client treats 401 as an expired session); **401** not signed in or deactivated.
+- **Rate limit:** shares the login limiter, so wrong current passwords count toward the 5-per-15-minutes cap.
+- **Audit:** `CHANGE_OWN_PASSWORD`.
+
 ---
 
 ## 3. Applications

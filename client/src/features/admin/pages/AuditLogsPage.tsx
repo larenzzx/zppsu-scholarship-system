@@ -69,6 +69,7 @@ export default function AuditLogsPage() {
       case 'SUSPEND_STAFF_ACCOUNT': return <Badge variant="destructive" className="gap-1.5"><Ban className="w-3 h-3" />Suspend Staff</Badge>;
       case 'ACTIVATE_STAFF_ACCOUNT': return <Badge variant="default" className="gap-1.5"><CheckCircle2 className="w-3 h-3" />Activate Staff</Badge>;
       case 'RESET_STAFF_PASSWORD': return <Badge variant="secondary" className="gap-1.5 text-secondary-foreground border-border bg-secondary/60"><KeyRound className="w-3 h-3" />Reset Password</Badge>;
+      case 'CHANGE_OWN_PASSWORD': return <Badge variant="secondary" className="gap-1.5 text-secondary-foreground border-border bg-secondary/60"><KeyRound className="w-3 h-3" />Change Password</Badge>;
       case 'DOWNLOAD_REPORT': return <Badge variant="secondary" className="gap-1.5 text-primary border-primary/20 bg-primary/10 hover:bg-primary/20"><Download className="w-3 h-3" />Download Report</Badge>;
       case 'EXPORT_CUSTOM_LIST': return <Badge variant="secondary" className="gap-1.5 text-primary border-primary/20 bg-primary/10 hover:bg-primary/20"><FileSpreadsheet className="w-3 h-3" />Export Custom List</Badge>;
       case 'MCDA_CONFIRM': return <Badge variant="default" className="gap-1.5"><CheckCircle2 className="w-3 h-3" />MCDA Confirm</Badge>;

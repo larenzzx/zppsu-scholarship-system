@@ -29,6 +29,7 @@ import logo from "@/assets/logo.png"
 import { apiClient } from "@/lib/axios"
 import { Button } from "@/components/ui/button"
 import PortalQrSheet from "../components/PortalQrSheet"
+import ChangePasswordDialog from "../components/ChangePasswordDialog"
 
 export default function AdminLayout() {
   const location = useLocation()
@@ -37,17 +38,21 @@ export default function AdminLayout() {
   const userRole = (localStorage.getItem('userRole') || '').toLowerCase()
   const isAdmin = userRole === 'admin'
 
+  const clearSession = () => {
+    localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('userRole');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('user');
+    navigate('/login');
+  }
+
   const handleLogout = async () => {
     try {
       await apiClient.post('/auth/logout');
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
-      localStorage.removeItem('isLoggedIn');
-      localStorage.removeItem('userRole');
-      localStorage.removeItem('userName');
-      localStorage.removeItem('user');
-      navigate('/login');
+      clearSession();
     }
   }
 
@@ -124,6 +129,10 @@ export default function AdminLayout() {
           </SidebarContent>
           <SidebarFooter className="p-2">
             <SidebarMenu>
+              <SidebarMenuItem>
+                {/* The server already signed this session out, so only local state is cleared */}
+                <ChangePasswordDialog onChanged={clearSession} />
+              </SidebarMenuItem>
               <SidebarMenuItem>
                 <AlertDialog>
                   <AlertDialogTrigger render={

@@ -1,0 +1,234 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply antialiased font-sans bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif text-foreground;
+  }
+
+  #root {
+    @apply flex flex-col min-h-[100svh];
+  }
+}
+
+/* Refined, thin themed scrollbar for dense data tables */
+.table-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--muted-foreground) 28%, transparent) transparent;
+}
+
+.table-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.table-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.table-scrollbar::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklch, var(--muted-foreground) 25%, transparent);
+  border-radius: 9999px;
+}
+
+.table-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklch, var(--muted-foreground) 45%, transparent);
+}
+
+.table-scrollbar::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@theme inline {
+  --font-heading: var(--font-serif);
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-serif: 'Playfair Display', serif;
+  --font-mono: 'Geist Mono', monospace;
+  
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  
+  /* Crisp Border Radius for Minimalist UI */
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+
+  /* Animations */
+  --animate-fade-in-up: fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-stagger-1: fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+  --animate-stagger-2: fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+  --animate-stagger-3: fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+:root {
+  /* ZPPSU Semantic Colors using OKLCH mapped to shadcn variables */
+  /* Backgrounds */
+  --background: oklch(99% 0.005 85);
+  --foreground: oklch(14.5% 0.025 264);
+  --card: oklch(100% 0 0);
+  --card-foreground: oklch(14.5% 0.025 264);
+  --popover: oklch(100% 0 0);
+  --popover-foreground: oklch(14.5% 0.025 264);
+  
+  /* Maroon / Oxford */
+  --primary: oklch(35% 0.15 15);
+  --primary-foreground: oklch(98% 0.01 264);
+  
+  /* Beige / Gabardine */
+  --secondary: oklch(92% 0.03 85);
+  --secondary-foreground: oklch(35% 0.15 15);
+  
+  /* Muted */
+  --muted: oklch(96% 0.01 264);
+  --muted-foreground: oklch(46% 0.02 264);
+  
+  /* Golden Yellow */
+  --accent: oklch(80% 0.18 85);
+  --accent-foreground: oklch(14.5% 0.025 264);
+  
+  /* Functional */
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(91% 0.01 264);
+  --input: oklch(91% 0.01 264);
+  --ring: oklch(35% 0.15 15);
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  
+  /* Dark Mode Maroon Variant */
+  --primary: oklch(45% 0.15 15);
+  --primary-foreground: oklch(0.205 0 0);
+  
+  /* Dark Mode Beige Variant */
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  
+  /* Dark Mode Yellow Variant */
+  --accent: oklch(75% 0.18 85);
+  --accent-foreground: oklch(0.985 0 0);
+  
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(45% 0.15 15);
+}
+
+/* Admin Portal QR A4 Desk Poster Print Styles */
+@page {
+  size: A4 portrait;
+  margin: 6mm 7mm;
+}
+
+/* Printable application form (features/shared/components/PrintableApplication.tsx) */
+.print-root {
+  display: none;
+}
+
+@media print {
+  body.printing-application #root,
+  body.printing-application > *:not(.print-root) {
+    display: none !important;
+  }
+
+  body.printing-application .print-root {
+    display: block !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #root {
+    min-height: auto !important;
+    display: block !important;
+  }
+
+  /* Admin Portal QR A4 Desk Poster print isolation (exact 1-page output) */
+  body.printing-qr-poster #root,
+  body.printing-qr-poster > *:not(.qr-poster-print-portal) {
+    display: none !important;
+  }
+
+  body.printing-qr-poster .qr-poster-print-portal {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 6mm 0 0 0 !important;
+    background: #ffffff !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}

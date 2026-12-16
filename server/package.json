@@ -1,0 +1,54 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/server.ts",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "dev": "nodemon --watch src -e ts,json --exec tsx src/server.ts",
+    "test": "tsx src/tests/criteriaList.test.ts && tsx src/tests/sawRanking.test.ts && tsx src/tests/applicantHistory.test.ts && tsx src/tests/masterlistMatcher.test.ts && tsx src/tests/printableApplication.test.ts && tsx src/tests/applicantEmails.test.ts && tsx src/tests/applicationSubmission.test.ts && tsx src/tests/applicantFiles.test.ts",
+    "normalize:statuses": "tsx scripts/normalizeStatuses.ts",
+    "seed:demo": "tsx prisma/seedDemo.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "@supabase/supabase-js": "^2.112.4",
+    "axios": "^1.18.1",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "exceljs": "^4.4.0",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.6.2",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^10.6.7",
+    "pdf-parse": "^2.4.5",
+    "pg": "^8.22.0",
+    "xlsx-populate": "^1.21.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^26.1.2",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pdf-parse": "^1.1.5",
+    "nodemon": "^3.1.14",
+    "prisma": "^5.22.0",
+    "tsx": "^4.23.5",
+    "typescript": "^7.0.2"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}

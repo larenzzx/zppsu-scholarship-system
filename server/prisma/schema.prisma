@@ -1,0 +1,234 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Example User table to get started
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  password     String
+  name         String?
+  gender       String?
+  phone        String?
+  isActive     Boolean  @default(true)
+  role         String   @default("student") // Could be admin, staff, student
+  refreshToken String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  auditLogs    AuditLog[]
+  generatedLists GeneratedList[]
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      Int?
+  userRole    String?
+  action      String
+  
+  targetAppId String?  // e.g., APP-2026-2759
+  targetDoc   String?
+  
+  ipAddress   String?
+  userAgent   String?
+  deviceType  String?  // smartphone, tablet, desktop
+  os          String?  // iOS, Android, Windows, macOS
+  duration    Int?
+  notes       String?  @db.Text
+  
+  createdAt   DateTime @default(now())
+
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model Application {
+  id                Int      @id @default(autoincrement())
+  referenceNumber   String   @unique
+  studentId         String
+  lastName          String
+  givenName         String
+  middleName        String?
+  college           String
+  course            String
+  status            String   @default("Pending")
+  remarks           String?
+  
+  // Grouped JSON data to easily store the remaining 70+ fields
+  personalInfo      Json     
+  addressInfo       Json
+  householdInfo     Json
+  parentGuardianInfo Json
+  householdMembers  Json     
+  academicInfo      Json
+  specialCircumstances Json
+  verifiedDocuments Json?    @default("[]")
+
+  // Scholarship cycle, stamped by the server from SystemSetting on submission
+  schoolYear        String   @default("2026-2027")
+  semester          String   @default("1st")
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  flags             FlaggedApplication[]
+  mcdaDecision      McdaDecision?
+  listEntries       GeneratedListEntry[]
+
+  @@index([schoolYear, semester])
+}
+
+model ph_regions {
+  code              String @id
+  name              String
+  region_name       String
+  island_group_code String
+}
+
+model ph_provinces {
+  code        String @id
+  name        String
+  region_code String
+}
+
+model ph_cities {
+  code          String @id
+  name          String
+  region_code   String
+  province_code String?
+}
+
+model ph_barangays {
+  code          String @id
+  name          String
+  region_code   String
+  province_code String?
+  city_code     String?
+}
+
+model OfficialRecordUpload {
+  id          Int      @id @default(autoincrement())
+  fileName    String
+  uploadDate  DateTime @default(now())
+  recordCount Int
+  uploaderId  Int?
+
+  records     OfficialScholarRecord[]
+}
+
+model OfficialScholarRecord {
+  id                 Int      @id @default(autoincrement())
+  uploadId           Int
+  upload             OfficialRecordUpload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+  
+  firstName          String
+  lastName           String
+  middleName         String?
+  scholarshipProgram String
+  listReference      String?
+  studentId          String?
+  rawData            Json?
+  
+  flags              FlaggedApplication[]
+}
+
+model FlaggedApplication {
+  id                 Int      @id @default(autoincrement())
+  applicationId      Int
+  application        Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  
+  officialRecordId   Int
+  officialRecord     OfficialScholarRecord @relation(fields: [officialRecordId], references: [id], onDelete: Cascade)
+  
+  matchReason        String
+  dateFlagged        DateTime @default(now())
+  isResolved         Boolean  @default(false)
+}
+
+model McdaWeightConfig {
+  id              Int      @id @default(autoincrement())
+  trackKey        String   @unique
+  label           String
+  gwaWeight       Float
+  incomeWeight    Float
+  householdWeight Float
+  priorityWeight  Float
+  isActive        Boolean  @default(false)
+  updatedById     Int?
+  updatedAt       DateTime @updatedAt
+}
+
+model McdaDecision {
+  id             Int         @id @default(autoincrement())
+  applicationId  Int         @unique
+  application    Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  decision       String
+  trackKey       String
+  compositeScore Float
+  remarks        String      @db.Text
+  decidedById    Int?
+  decidedAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+// Key/value settings such as currentSchoolYear and currentSemester
+model SystemSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// A named scholarship (sponsor grant) with its slots, default criteria and SAW weights
+model ScholarshipProgram {
+  id            Int             @id @default(autoincrement())
+  name          String          @unique
+  sponsor       String?
+  description   String?
+  slots         Int?            // number of grantees the fund covers
+  criteria      Json            @default("{}") // default filter config, same shape as the criteria builder
+  weights       Json?           // SAW weights, e.g. {"gwa":0.35,"income":0.35,"sector":0.2,"household":0.1}
+  targetSectors Json            @default("[]") // priority sectors counted by the sector criterion
+  isActive      Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  lists         GeneratedList[]
+}
+
+// A saved, frozen decision support list for one program and school cycle
+model GeneratedList {
+  id               Int                  @id @default(autoincrement())
+  programId        Int
+  program          ScholarshipProgram   @relation(fields: [programId], references: [id])
+  title            String
+  schoolYear       String
+  semester         String
+  criteriaSnapshot Json                 // exact filters used
+  weightsSnapshot  Json                 // exact weights used
+  status           String               @default("Generated") // Generated | Finalized
+  generatedById    Int?
+  generatedBy      User?                @relation(fields: [generatedById], references: [id], onDelete: SetNull)
+  generatedAt      DateTime             @default(now())
+  finalizedAt      DateTime?
+  entries          GeneratedListEntry[]
+
+  @@index([programId, schoolYear, semester])
+}
+
+model GeneratedListEntry {
+  id             Int           @id @default(autoincrement())
+  listId         Int
+  list           GeneratedList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  applicationId  Int
+  application    Application   @relation(fields: [applicationId], references: [id])
+  rank           Int
+  score          Float
+  breakdown      Json          // per-criterion raw value, normalized value, weight and missing flag
+  snapshot       Json          // normalized applicant row at generation time
+  alreadyAwarded String?       // other program awarded this cycle, if any
+  decision       String        @default("Pending") // Pending | Awarded | Not Awarded
+  decidedAt      DateTime?
+
+  @@unique([listId, applicationId])
+}

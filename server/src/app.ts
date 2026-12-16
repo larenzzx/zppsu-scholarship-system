@@ -7,6 +7,11 @@ import errorHandler from './middlewares/errorHandler';
 
 const app = express();
 
+// Hosted behind proxies (Vercel rewrite + Render): how many hops to trust, so rate limits see each user's real IP.
+// Unset locally, so localhost behaves as before. See HOSTING_GUIDE.md.
+const trustProxy = process.env.TRUST_PROXY;
+if (trustProxy) app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
+
 // Middlewares
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }
